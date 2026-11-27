@@ -115,22 +115,37 @@ export function App() {
     const scrollY = useRef(0);
     useEffect(() => {
         const fromHash = () => {
-            const m = window.location.hash.match(/#\/?p=(bi|wm)(\d+)/) || window.location.pathname.match(/^\/p\/(bi|wm)(\d+)\/?$/);
+            // Older shared links used a hash route. The fragment is invisible to
+            // social crawlers, so replace it with the equivalent clean product URL.
+            const legacy = window.location.hash.match(/^#\/?p=(bi|wm)(\d+)$/);
+            if (legacy) {
+                const path = `/p/${legacy[1]}${legacy[2]}`;
+                window.history.replaceState(window.history.state, '', path);
+            }
+            const m = window.location.pathname.match(/^\/p\/(bi|wm)(\d+)\/?$/);
             if (!m) {
                 setOpen(null);
                 requestAnimationFrame(() => window.scrollTo(0, scrollY.current));
                 return;
             }
             const p = productFromAnchor(m[1] + m[2]);
+            if (!p) {
+                // Do not leave removed or malformed product links on a blank PDP.
+                window.history.replaceState(window.history.state, '', '/');
+                setOpen(null);
+                requestAnimationFrame(() => window.scrollTo(0, 0));
+                return;
+            }
             setOpen((prev) => {
                 if (!prev) scrollY.current = window.scrollY;
                 requestAnimationFrame(() => window.scrollTo(0, 0));
-                return p ?? null;
+                return p;
             });
         };
         fromHash();
         window.addEventListener('hashchange', fromHash);
-        return () => window.removeEventListener('hashchange', fromHash);
+        window.addEventListener('popstate', fromHash);
+        return () => { window.removeEventListener('hashchange', fromHash); window.removeEventListener('popstate', fromHash); };
     }, []);
     const filtered = useMemo(() => products.filter((p) =>
         (cat === 'All' || p.category === cat) &&

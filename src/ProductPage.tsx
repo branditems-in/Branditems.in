@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { waEnquiry, Photo, SHEETS, INSTAGRAM_URL, TELEGRAM_URL, WHATSAPP_CHANNEL_URL, FACEBOOK_URL, type Product } from './products';
 
 function productPath(p: Product): string {
-    return `#/p=${p.source === 'wm' ? 'wm' : 'bi'}${p.id}`;
+    return `/p/${p.source === 'wm' ? 'wm' : 'bi'}${p.id}`;
 }
 
 export function ProductPage({ product, related }: { product: Product; related?: React.ReactNode }) {
@@ -32,7 +32,7 @@ export function ProductPage({ product, related }: { product: Product; related?: 
     };
     return (
         <div className="pdp" key={product.id + product.source}>
-            <a className="pdp-back" href="#/">← Back to the collection</a>
+            <a className="pdp-back" href="/">← Back to the collection</a>
             <div className="pdp-grid">
                 <div className="pdp-gallery">
                     <div className="pdp-swipe" ref={stripRef} onScroll={onStripScroll}>
