@@ -34,7 +34,25 @@ function useImgRecovery(imgRef: React.RefObject<HTMLImageElement | null>): [numb
                 el.decode().catch(() => retry());
             }
         };
-        later(() => { if (!img.complete) retry(); }, 12000);
+        // Watchdog: only images near the viewport should be loading at all
+        // (the rest are loading="lazy" and fetch when scrolled to). Retrying
+        // every offscreen image at 12s remounted thousands of <img> nodes and
+        // aborted in-flight requests on slow connections, crashing phones.
+        // Give a stuck near-viewport image ~30s before one retry.
+        const nearViewport = (el: HTMLElement) => {
+            const r = el.getBoundingClientRect();
+            const vh = window.innerHeight || 800;
+            return r.bottom > -1400 && r.top < vh + 1400;
+        };
+        let waits = 0;
+        const watchdog = () => {
+            if (cancelled || img.complete) return;
+            if (!nearViewport(img)) return;
+            waits += 1;
+            if (waits >= 3) { retry(); return; }
+            later(watchdog, 10000);
+        };
+        later(watchdog, 12000);
         let io: IntersectionObserver | null = null;
         if ('IntersectionObserver' in window) {
             io = new IntersectionObserver((entries) => {

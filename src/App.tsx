@@ -51,6 +51,7 @@ function Card({ product }: { product: Product }) {
 }
 
 const LATEST_COUNT = 12;
+const PAGE_SIZE = 100;
 const brandOf = (p: Product): string => p.name.trim().split(/\s+/)[0].toLowerCase();
 function relatedTo(product: Product, limit = 6): Product[] {
     const same = products.filter((p) => p !== product && p.category === product.category && (product.category !== 'Watch' || p.gender === product.gender));
@@ -107,7 +108,10 @@ export function App() {
     const [cat, setCat] = useState<Cat>('All');
     const [sub, setSub] = useState<WatchSub>('ALL');
     const [query, setQuery] = useState('');
+    const [page, setPage] = useState(1);
     const [open, setOpen] = useState<Product | null>(null);
+    const gridRef = useRef<HTMLDivElement>(null);
+    useEffect(() => { setPage(1); }, [cat, sub, query]);
     const scrollY = useRef(0);
     useEffect(() => {
         const fromHash = () => {
@@ -165,7 +169,7 @@ export function App() {
                             </div>
                         )}
                         <input className="search" type="search" placeholder="Search the collection" value={query} onChange={(e) => setQuery(e.target.value)} aria-label="Search the collection" />
-                        {cat === 'All' && !query && (
+                        {cat === 'All' && !query && page === 1 && (
                             <section className="latest" aria-label="Latest arrivals">
                                 <h2 className="latest-title">LATEST ARRIVALS</h2>
                                 <div className="latest-row">{products.slice(0, LATEST_COUNT).map((p) => <div className="latest-item" key={`${p.category}-${p.id}`}><Card product={p} /></div>)}</div>
@@ -174,7 +178,16 @@ export function App() {
                         )}
                         {filtered.length === 0
                             ? <p className="empty">No models match. Try another search.</p>
-                            : <div className="grid">{filtered.map((p) => <Card key={`${p.category}-${p.id}`} product={p} />)}</div>}
+                            : <>
+                                <div className="grid" ref={gridRef}>{filtered.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE).map((p) => <Card key={`${p.category}-${p.id}`} product={p} />)}</div>
+                                {filtered.length > PAGE_SIZE && (
+                                    <nav className="pager" aria-label="Catalogue pages">
+                                        <button className="pager-btn" type="button" disabled={page <= 1} onClick={() => { setPage(page - 1); gridRef.current?.scrollIntoView({ block: 'start' }); }}>&#8249; Prev</button>
+                                        <span className="pager-info">Page {page} of {Math.ceil(filtered.length / PAGE_SIZE)}</span>
+                                        <button className="pager-btn" type="button" disabled={page >= Math.ceil(filtered.length / PAGE_SIZE)} onClick={() => { setPage(page + 1); gridRef.current?.scrollIntoView({ block: 'start' }); }}>Next &#8250;</button>
+                                    </nav>
+                                )}
+                            </>}
                     </>
                 )}
                 <footer className="foot">

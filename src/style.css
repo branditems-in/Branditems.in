@@ -134,6 +134,10 @@ a.card { text-decoration: none; color: inherit; }
 .wa-channel-close { position:absolute; top:5px; right:5px; display:flex; align-items:center; justify-content:center; width:40px; height:40px; padding:0; border:0; background:transparent; color:#315c42; font-size:24px; line-height:1; cursor:pointer; }
 @media(max-width:480px) { .wa-channel-banner { bottom:max(12px, env(safe-area-inset-bottom)); gap:10px; width:calc(100vw - 24px); padding:12px 52px 12px 12px; } .wa-channel-icon { flex-basis:34px; width:34px; height:34px; } .wa-channel-banner p { font-size:13px; } .wa-channel-join { min-height:38px; padding:0 13px; } }
 
+.pager { display: flex; align-items: center; justify-content: center; gap: 14px; margin: 22px 0 6px; }
+.pager-btn { padding: 10px 18px; border: 1px solid var(--shop-hairline); border-radius: 4px; background: var(--shop-white); font-family: var(--shop-font-text); font-size: 13px; font-weight: 600; letter-spacing: 0.08em; color: var(--shop-ink); cursor: pointer; }
+.pager-btn:disabled { opacity: 0.35; cursor: default; }
+.pager-info { font-size: 12px; letter-spacing: 0.12em; color: var(--shop-ink-2); }
 .latest { margin-top: 22px; }
 .latest-title { margin: 18px 0 0; font-family: var(--shop-font-text); font-weight: 600; font-size: 13px; letter-spacing: 0.18em; color: var(--shop-ink-2); }
 .latest-row { display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x proximity; padding: 12px 0 6px; -webkit-overflow-scrolling: touch; }
