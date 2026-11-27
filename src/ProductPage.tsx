@@ -5,7 +5,7 @@ function productPath(p: Product): string {
     return `#/p=${p.source === 'wm' ? 'wm' : 'bi'}${p.id}`;
 }
 
-export function ProductPage({ product }: { product: Product }) {
+export function ProductPage({ product, related }: { product: Product; related?: React.ReactNode }) {
     const [photo, setPhoto] = useState(0);
     const stripRef = useRef<HTMLDivElement>(null);
     const scrollTimer = useRef<number | undefined>(undefined);
@@ -65,6 +65,7 @@ export function ProductPage({ product }: { product: Product }) {
                     <a className="cta" href={waEnquiry(product)} target="_blank" rel="noreferrer">Order on WhatsApp <span aria-hidden="true">↗</span></a>
                 </div>
             </div>
+            {related}
             <div className="social-block">
                 <h3 className="social-title">New arrivals, first.</h3>
                 <p className="social-sub">Follow BRANDITEMS.IN for new models and restocks.</p>

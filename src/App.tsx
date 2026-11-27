@@ -50,6 +50,22 @@ function Card({ product }: { product: Product }) {
     );
 }
 
+const LATEST_COUNT = 12;
+const brandOf = (p: Product): string => p.name.trim().split(/\s+/)[0].toLowerCase();
+function relatedTo(product: Product, limit = 6): Product[] {
+    const same = products.filter((p) => p !== product && p.category === product.category && (product.category !== 'Watch' || p.gender === product.gender));
+    const brand = brandOf(product);
+    const sameBrand = same.filter((p) => brandOf(p) === brand);
+    const rest = same.filter((p) => brandOf(p) !== brand);
+    // Same brand first (newest first), then the rest of the same category, spread across the catalogue.
+    const picks = sameBrand.slice(0, limit);
+    if (picks.length < limit) {
+        const step = Math.max(1, Math.floor(rest.length / (limit - picks.length)));
+        for (let i = 0; i < rest.length && picks.length < limit; i += step) picks.push(rest[i]);
+    }
+    return picks;
+}
+
 type Cat = 'All' | 'Watch' | 'Sunglass' | 'Accessories';
 type WatchSub = 'ALL' | 'L' | 'M';
 const COLLECTIONS: [Cat, string][] = [['All', 'ALL MODELS'], ['Watch', 'WATCHES'], ['Sunglass', 'SUNGLASSES'], ['Accessories', 'ACCESSORIES']];
@@ -117,6 +133,7 @@ export function App() {
         (cat !== 'Watch' || sub === 'ALL' || p.gender === sub) &&
         (!query || p.name.toLowerCase().includes(query.toLowerCase()))
     ), [cat, sub, query]);
+    const related = useMemo(() => (open ? relatedTo(open) : []), [open]);
     return (
         <>
         <main className="catalogue">
@@ -125,7 +142,12 @@ export function App() {
                     <a href="#/" className="logo-text" aria-label="BRANDITEMS home"><img src="logo.png" alt="BRANDITEMS - Simple Shopping" className="logo-img" width="900" height="191" fetchPriority="high" decoding="async" /></a>
                     <a className="wa-icon" href={WA_GENERAL_URL} target="_blank" rel="noreferrer" aria-label="Chat with us on WhatsApp"><WhatsAppIcon /></a>
                 </div>
-                {open ? <ProductPage product={open} /> : (
+                {open ? <ProductPage product={open} related={related.length ? (
+                    <section className="related" aria-label="Related products">
+                        <h3 className="related-title">YOU MAY ALSO LIKE</h3>
+                        <div className="grid">{related.map((p) => <Card key={`${p.category}-${p.id}`} product={p} />)}</div>
+                    </section>
+                ) : null} /> : (
                     <>
                         <p className="eyebrow">Watch · Sunglasses · Accessories</p>
                         <h1 className="title">THE COLLECTION</h1>
@@ -143,6 +165,13 @@ export function App() {
                             </div>
                         )}
                         <input className="search" type="search" placeholder="Search the collection" value={query} onChange={(e) => setQuery(e.target.value)} aria-label="Search the collection" />
+                        {cat === 'All' && !query && (
+                            <section className="latest" aria-label="Latest arrivals">
+                                <h2 className="latest-title">LATEST ARRIVALS</h2>
+                                <div className="latest-row">{products.slice(0, LATEST_COUNT).map((p) => <div className="latest-item" key={`${p.category}-${p.id}`}><Card product={p} /></div>)}</div>
+                                <h2 className="latest-title">ALL MODELS</h2>
+                            </section>
+                        )}
                         {filtered.length === 0
                             ? <p className="empty">No models match. Try another search.</p>
                             : <div className="grid">{filtered.map((p) => <Card key={`${p.category}-${p.id}`} product={p} />)}</div>}
