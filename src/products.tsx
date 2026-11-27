@@ -284,8 +284,6 @@ export const products: Product[] = [
         ["7A quality","UV protection","For men","Free imported original box"], [["bs/65036_1.webp",180,320],["bs/65036_2.webp",600,800]], "M", "7A - not an original brand product"),
     qn(65026, "Casio Vintage F-91WM - Unisex", "Watch", "₹1,099", "22 Nov 2026",
         ["Vintage digital","Unisex","With brand box","Free shipping"], [["bs/65026_1.webp",175,320],["bs/65026_2.webp",175,320],["bs/65026_3.webp",480,640],["bs/65026_4.webp",480,640],["bs/65026_5.webp",480,640],["bs/65026_6.webp",480,640],["bs/65026_7.webp",480,640],["bs/65026_8.webp",481,640],["bs/65026_9.webp",490,640],["bs/65026_10.webp",490,640]], "U"),
-    qn(65024, "Casio G-Shock GMW-B5000", "Watch", "₹1,249", "22 Nov 2026",
-        ["Full metal style GMW-B5000","With brand box","Free shipping"], [["bs/65024_1.webp",175,320],["bs/65024_2.webp",175,320]], "U"),
     qn(65022, "Rolex Oyster Perpetual Day-Date", "Watch", "₹1,549", "22 Nov 2026",
         ["Day-date working","With brand box","Free shipping"], [["bs/65022_1.webp",192,320],["bs/65022_2.webp",800,800]], "U"),
     qn(65014, "Patek Philippe Geneve Quartz", "Watch", "₹1,149", "22 Nov 2026",
