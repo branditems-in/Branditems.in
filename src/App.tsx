@@ -120,7 +120,15 @@ export function App() {
             const legacy = window.location.hash.match(/^#\/?p=(bi|wm)(\d+)$/);
             if (legacy) {
                 const path = `/p/${legacy[1]}${legacy[2]}`;
-                window.history.replaceState(window.history.state, '', path);
+                // Replace the legacy URL but preserve history navigation behavior.
+                // If this hash entry was reached via the Back button, leave the
+                // catalogue URL one step behind the new clean product URL.
+                if (window.history.state?.branditemsNavigatingBack) {
+                    window.history.replaceState(null, '', path);
+                    window.history.pushState(null, '', path);
+                } else {
+                    window.history.replaceState(null, '', path);
+                }
             }
             const m = window.location.pathname.match(/^\/p\/(bi|wm)(\d+)\/?$/);
             if (!m) {
@@ -143,9 +151,15 @@ export function App() {
             });
         };
         fromHash();
+        const onPopState = () => {
+            // Mark the newly active entry so an old hash URL can be upgraded
+            // without swallowing the user's Back navigation.
+            window.history.replaceState({ ...(window.history.state ?? {}), branditemsNavigatingBack: true }, '', window.location.href);
+            fromHash();
+        };
         window.addEventListener('hashchange', fromHash);
-        window.addEventListener('popstate', fromHash);
-        return () => { window.removeEventListener('hashchange', fromHash); window.removeEventListener('popstate', fromHash); };
+        window.addEventListener('popstate', onPopState);
+        return () => { window.removeEventListener('hashchange', fromHash); window.removeEventListener('popstate', onPopState); };
     }, []);
     const filtered = useMemo(() => products.filter((p) =>
         (cat === 'All' || p.category === cat) &&
@@ -158,7 +172,7 @@ export function App() {
         <main className="catalogue">
             <div className="shop">
                 <div className="topbar">
-                    <a href="#/" className="logo-text" aria-label="BRANDITEMS home"><img src="logo.png" alt="BRANDITEMS - Simple Shopping" className="logo-img" width="900" height="191" fetchPriority="high" decoding="async" /></a>
+                    <a href="/" className="logo-text" aria-label="BRANDITEMS home"><img src="logo.png" alt="BRANDITEMS - Simple Shopping" className="logo-img" width="900" height="191" fetchPriority="high" decoding="async" /></a>
                     <a className="wa-icon" href={WA_GENERAL_URL} target="_blank" rel="noreferrer" aria-label="Chat with us on WhatsApp"><WhatsAppIcon /></a>
                 </div>
                 {open ? <ProductPage product={open} related={related.length ? (
