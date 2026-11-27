@@ -424,8 +424,6 @@ export const products: Product[] = [
         ["De Ville","Two-tone bracelet","Date working","Roman numerals"], [["bs/64578_1.webp",600,800],["bs/64578_2.webp",600,800],["bs/64578_3.webp",600,800]], "M"),
     qn(64562, "Tissot T-Classic Date - Men's", "Watch", "₹1,649", "16 Nov 2026",
         ["7AA premium (T-Classic)","Date working","Quartz","Stainless steel","Butterfly push lock"], [["bs/64562_1.webp",800,800],["bs/64562_2.webp",800,800],["bs/64562_3.webp",800,800]], "M", "7AA - not an original brand product"),
-    qn(64561, "Hublot Ultraflat Titanium Silver - Men's", "Watch", "₹1,349", "15 Nov 2026",
-        ["7A quality","Ultraflat titanium","Silver dial","Limited edition"], [["bs/64561_1.webp",640,640]], "M", "7A - not an original brand product"),
     qn(64541, "Emporio Armani Automatic - Men's", "Watch", "₹2,199", "15 Nov 2026",
         ["Trending model","Fully automatic","Metal belt","Free shipping"], [["bs/64541_1.webp",254,320],["bs/64541_2.webp",599,800],["bs/64541_3.webp",599,800],["bs/64541_4.webp",599,800],["bs/64541_5.webp",599,800],["bs/64541_6.webp",599,800],["bs/64541_7.webp",600,800],["bs/64541_8.webp",600,800],["bs/64541_9.webp",600,800],["bs/64541_10.webp",600,800]], "M"),
     qn(64531, "Casio Edifice Chronograph - Men's", "Watch", "₹1,599", "15 Nov 2026",
